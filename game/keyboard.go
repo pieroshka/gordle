@@ -31,7 +31,7 @@ func (k keyboard) RenderRaw(guessed []string, solution Solution) string {
 }
 
 func (k keyboard) getKeyStyle(key string, guessed []string, solution Solution) lipgloss.Style {
-	backgroundColorCode := "8"
+	backgroundColor := defaultKeyboardBackgroundColor
 
 	// if was used and is not in solution
 	guesses := strings.Builder{}
@@ -44,16 +44,14 @@ func (k keyboard) getKeyStyle(key string, guessed []string, solution Solution) l
 
 	if keyInGuessed {
 		if keyInSolution {
-			backgroundColorCode = "39"
+			backgroundColor = keyInSolutionKeyboardBackgroundColor
 		} else {
-			backgroundColorCode = "236"
+			backgroundColor = keyGuessedMissedKeyboardBackgroundColor
 		}
 	}
 
 	return lipgloss.NewStyle().
 		Padding(0, 1).
-		// Margin(0, 0).
-		// Foreground(lipgloss.Color("15")).
-		Background(lipgloss.Color(backgroundColorCode)).
-		Bold(keyInSolution)
+		Background(backgroundColor) // .
+	// Bold(keyInGuessed && keyInSolution)
 }

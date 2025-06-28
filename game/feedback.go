@@ -2,31 +2,50 @@ package game
 
 import "strings"
 
-type feedback struct{}
+type errorbox struct{}
 
-func (f feedback) RenderRaw() string {
-	// ☑ -- ✓
-	// ☒ -- ✗
-	// ↰
-	// |
+type errorMetadata struct {
+	line           int
+	referencedLine int
+}
+type renderableError interface {
+	error
+	GetMeta() errorMetadata
+}
 
-	lastEqual := 0
-	currentTurn := 3
-	verticalLines := 1 + 2*(currentTurn-lastEqual-1)
+type renderableErrorImpl struct {
+	err  error
+	meta errorMetadata
+}
 
+func (r renderableErrorImpl) Error() string {
+	return r.err.Error()
+}
+
+func (r renderableErrorImpl) GetMeta() errorMetadata {
+	return r.meta
+}
+
+func (f errorbox) RenderRaw(err renderableError) string {
+	if err == nil {
+		return ""
+	}
+
+	meta := err.GetMeta()
 	sb := strings.Builder{}
-	sb.WriteString(" ←╮\n")
-
-	for range verticalLines {
-		sb.WriteString("  │\n")
+	if meta.referencedLine >= 0 {
+		sb.WriteString(" ←╮\n")
+		verticalLines := 1 + 2*(meta.line-meta.referencedLine-1)
+		for range verticalLines {
+			sb.WriteString("  │\n")
+		}
 	}
 
 	sb.WriteString("  ✗\n")
 
-	for range 2 * (6 - currentTurn - 1) {
+	for range 2 * (6 - meta.line - 1) {
 		sb.WriteString("\n")
 	}
 
 	return sb.String()
-
 }
