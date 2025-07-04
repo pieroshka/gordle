@@ -1,11 +1,13 @@
 <h1 align="center">gordle</h1>
 
+<span align="center">
 <center>
 <img width=256 src="./.github/static/readme_img.png" alt="A ChatGPT generated image of a gopher playing wordle. The gopher is holding a pen. Even though he's playing on a computer. He isn't even looking at the screen behind him. I've spent way too much time trying to get this prompt to work and at this point might have given up or drawn it myself" />
+</center>
 <figcaption>
 <i>"No way this is a word"</i> - me, probably
 </figcaption>
-</center>
+</span>
 
 ## Overview
 
@@ -46,3 +48,4 @@ gordle
         <td><img src=.github/static/invalid_input.png /> </td>
         <td><img src=.github/static/loss.png /> </td>
     </tr>
+</table>
