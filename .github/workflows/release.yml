@@ -35,7 +35,8 @@ jobs:
           if [ "${{ matrix.goos }}" = "windows" ]; then
             EXT=".exe"
           fi
-          go build -o dist/gordle-${{ matrix.goos }}-${{ matrix.goarch }}$EXT .
+          OUTPUT="dist/gordle-${{ matrix.goos }}-${{ matrix.goarch }}$EXT"
+          go build -o $OUTPUT .
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
