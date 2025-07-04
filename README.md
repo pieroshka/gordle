@@ -22,6 +22,10 @@ Once you have it, run:
 go install github.com/pieroshka/gordle
 ```
 
+### or alternatively
+
+Grab a prebuilt binary from [the releases tab](https://github.com/pieroshka/gordle/releases) and put it on your PATH
+
 ## Run
 
 Once installed, you should be able to launch the game from your shell
