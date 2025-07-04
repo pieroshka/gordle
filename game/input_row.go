@@ -5,27 +5,31 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-type inputRow struct {
+type InputRow struct {
 	textinput.Model
-	handleSubmitCallback func(input string) renderableError
+	handleSubmitCallback func(self *InputRow, input string) renderableError
 	setErrorCallback     func(err renderableError) renderableError
 }
 
-func NewInputRow(handleSubmitCallback func(input string) renderableError, setErrorCallback func(err renderableError) renderableError) inputRow {
-	return inputRow{
+func NewInputRow(handleSubmitCallback func(self *InputRow, input string) renderableError, setErrorCallback func(err renderableError) renderableError) *InputRow {
+	ir := &InputRow{
 		Model:                textinput.New(),
 		handleSubmitCallback: handleSubmitCallback,
 		setErrorCallback:     setErrorCallback,
 	}
+
+	ir.CharLimit = 5
+	ir.Focus()
+	return ir
 }
 
-func (i inputRow) Update(msg tea.Msg) (inputRow, tea.Cmd) {
+func (i InputRow) Update(msg tea.Msg) (InputRow, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "enter":
 			// handle submit
-			err := i.handleSubmitCallback(i.Value())
+			err := i.handleSubmitCallback(&i, i.Value())
 			if err == nil {
 				i.Reset()
 				return i, nil
@@ -43,7 +47,7 @@ func (i inputRow) Update(msg tea.Msg) (inputRow, tea.Cmd) {
 	return i, nil
 }
 
-func (i inputRow) wrap(model textinput.Model) inputRow {
+func (i InputRow) wrap(model textinput.Model) InputRow {
 	i.Model = model
 	return i
 }

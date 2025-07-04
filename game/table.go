@@ -7,15 +7,14 @@ import (
 	"github.com/charmbracelet/lipgloss/table"
 )
 
-type _table struct{}
+type Table struct{}
 
-func (t _table) renderRawBoard(guesses []string, input string) [][]string {
+func (t Table) renderRawBoard(guesses []string, input string) [][]string {
 	board := make([][]string, 0, 6)
 	for _, guess := range guesses {
 		board = append(board, func() []string {
-			chars := []rune(guess)
 			var result []string
-			for _, r := range chars {
+			for _, r := range guess {
 				result = append(result, string(r))
 			}
 			for len(result) < 5 {
@@ -26,9 +25,8 @@ func (t _table) renderRawBoard(guesses []string, input string) [][]string {
 	}
 
 	board = append(board, func() []string {
-		chars := []rune(input)
 		var result []string
-		for _, r := range chars {
+		for _, r := range input {
 			result = append(result, string(r))
 		}
 		for len(result) < 5 {
@@ -41,10 +39,14 @@ func (t _table) renderRawBoard(guesses []string, input string) [][]string {
 		board = append(board, []string{" ", " ", " ", " ", " "})
 	}
 
+	if len(board) > 5 {
+		board = board[:6]
+	}
+
 	return board
 }
 
-func (t _table) getLipglossTable(guesses []string, solution Solution, input string) *table.Table {
+func (t Table) getLipglossTable(guesses []string, solution Solution, input string) *table.Table {
 	rows := t.renderRawBoard(guesses, input)
 
 	return table.New().

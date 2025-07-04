@@ -6,31 +6,33 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-type keyboard struct{}
+type Keyboard struct{}
 
-func (k keyboard) RenderRaw(guessed []string, solution Solution) string {
-	qwertyRows := [][]string{
+func (k Keyboard) RenderRaw(guessed []string, solution Solution) string {
+	keyboardRows := [][]string{
 		{"Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"},
 		{"A", "S", "D", "F", "G", "H", "J", "K", "L"},
 		{"Z", "X", "C", "V", "B", "N", "M"},
 	}
 
 	var b strings.Builder
-	for i, row := range qwertyRows {
-		b.WriteString(strings.Repeat(" ", i/2)) // if x2 here, the last row is offset to the right a lil
+	for idx, row := range keyboardRows {
+		b.WriteString(strings.Repeat(" ", idx/2)) // if x2 here, the last row is offset to the right a lil
 
-		for _, kk := range row {
-			b.WriteString(k.getKeyStyle(kk, guessed, solution).Render(kk))
+		for _, letter := range row {
+			b.WriteString(k.getKeyStyle(letter, guessed, solution).Render(letter))
 			b.WriteString(" ")
 		}
 
-		b.WriteString("\n")
+		if idx < len(keyboardRows)-1 {
+			b.WriteString("\n")
+		}
 	}
 
 	return b.String()
 }
 
-func (k keyboard) getKeyStyle(key string, guessed []string, solution Solution) lipgloss.Style {
+func (k Keyboard) getKeyStyle(key string, guessed []string, solution Solution) lipgloss.Style {
 	backgroundColor := defaultKeyboardBackgroundColor
 
 	// if was used and is not in solution
@@ -52,6 +54,5 @@ func (k keyboard) getKeyStyle(key string, guessed []string, solution Solution) l
 
 	return lipgloss.NewStyle().
 		Padding(0, 1).
-		Background(backgroundColor) // .
-	// Bold(keyInGuessed && keyInSolution)
+		Background(backgroundColor)
 }

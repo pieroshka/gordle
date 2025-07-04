@@ -2,7 +2,6 @@ package game
 
 import (
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 
@@ -16,25 +15,27 @@ type Solution string
 var _ tea.Model = (*Game)(nil)
 
 type Game struct {
-	guessed  []string
-	input    inputRow
-	solution Solution
+	guessed        []string
+	solution       Solution
+	gameOver       bool
+	quitting       bool
+	windowTooSmall bool
+
+	table    Table
+	input    *InputRow
+	errorbox Errorbox
+	infobox  Infobox
+	keyboard Keyboard
 
 	err renderableError
 }
 
 func NewGame() *Game {
 	g := &Game{
-		guessed: []string{
-			"guess",
-			"hells",
-		},
-		solution: Solution("hello"),
+		guessed:  []string{},
+		solution: Solution(words.New().GetRandom()),
 	}
-
 	g.input = NewInputRow(g.handleSumbit, g.setError)
-	g.input.Focus()
-	g.input.CharLimit = 5
 	return g
 }
 
@@ -43,39 +44,57 @@ func (g *Game) Init() tea.Cmd {
 }
 
 func (g *Game) View() string {
-	doc := strings.Builder{}
 
-	doc.WriteString(lipgloss.JoinHorizontal(
+	if g.windowTooSmall {
+		return "window too small"
+	}
+
+	var sb strings.Builder
+
+	sb.WriteString(lipgloss.JoinHorizontal(
 		lipgloss.Bottom,
-		_table{}.getLipglossTable(g.guessed, g.solution, g.input.Value()).Render(),
+		g.table.
+			getLipglossTable(g.guessed, g.solution, g.input.Value()).
+			Render(),
 		lipgloss.NewStyle().
-			Align(lipgloss.Center).
+			Align(lipgloss.Left).
 			Foreground(errorColor).
-			Width(3).
-			Render(errorbox{}.RenderRaw(g.err)),
-		lipgloss.NewStyle().
-			Align(lipgloss.Center).
-			Padding(0, 1).
-			Render(keyboard{}.RenderRaw(g.guessed, g.solution)),
+			Width(5).
+			Render(g.errorbox.RenderRaw(g.err)),
+		lipgloss.JoinVertical(
+			lipgloss.Center,
+			lipgloss.NewStyle().
+				Align(lipgloss.Center).
+				Height(6).
+				Width(40).
+				// Border(lipgloss.RoundedBorder()).
+				Render(g.infobox.Render()),
+			lipgloss.NewStyle().
+				Align(lipgloss.Center).
+				Border(lipgloss.RoundedBorder()).
+				Render(g.keyboard.RenderRaw(g.guessed, g.solution)),
+		),
 	))
 
-	return doc.String()
+	if g.quitting {
+		sb.WriteString("\n")
+	}
+
+	return sb.String()
 }
 
 func (g *Game) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
-		switch msg.String() {
-		case "ctrl+c":
-			os.Exit(0)
+		if (g.gameOver && msg.String() == "q") || msg.String() == "ctrl+c" {
+			g.quitting = true
+			return g, tea.Quit
 		}
 	case tea.WindowSizeMsg:
-		// if less than minimum, show error
-		// fmt.Println(msg)
+		g.windowTooSmall = msg.Height < 13 || msg.Width < 69
 	}
-
 	var cmd tea.Cmd
-	g.input, cmd = g.input.Update(msg)
+	*g.input, cmd = g.input.Update(msg)
 	return g, cmd
 }
 
@@ -84,7 +103,11 @@ func (g *Game) InitLoop() error {
 	return err
 }
 
-func (g *Game) handleSumbit(input string) renderableError {
+func (g *Game) handleSumbit(ir *InputRow, input string) renderableError {
+	if g.gameOver {
+		return nil
+	}
+
 	idx := slices.IndexFunc(g.guessed, func(s string) bool {
 		return strings.EqualFold(s, input)
 	})
@@ -95,6 +118,7 @@ func (g *Game) handleSumbit(input string) renderableError {
 			meta: errorMetadata{
 				line:           len(g.guessed),
 				referencedLine: idx,
+				info:           fmt.Sprintf("input %q already submitted", input),
 			},
 		})
 	}
@@ -105,6 +129,7 @@ func (g *Game) handleSumbit(input string) renderableError {
 			meta: errorMetadata{
 				line:           len(g.guessed),
 				referencedLine: -1,
+				info:           fmt.Sprintf("input %q is too short", input),
 			},
 		})
 	}
@@ -115,21 +140,46 @@ func (g *Game) handleSumbit(input string) renderableError {
 			meta: errorMetadata{
 				line:           len(g.guessed),
 				referencedLine: -1,
+				info:           fmt.Sprintf("input %q is not a valid word", input),
 			},
 		})
 	}
 
 	g.guessed = append(g.guessed, input)
 
-	// start submit highlight animation
 	if strings.EqualFold(input, string(g.solution)) {
-		// handle victory
+		g.handleVictory(ir)
+		return g.setError(nil)
+	}
+
+	if len(g.guessed) == 6 {
+		g.handleLoss(ir)
 	}
 
 	return g.setError(nil)
 }
 
 func (g *Game) setError(err renderableError) renderableError {
+	if !g.gameOver {
+		if err == nil {
+			g.infobox.SetDisplayMsg("")
+		} else {
+			g.infobox.SetDisplayMsg(err.GetMeta().info)
+		}
+	}
+
 	g.err = err
 	return err
+}
+
+func (g *Game) handleVictory(ir *InputRow) {
+	g.gameOver = true
+	ir.Blur()
+	g.infobox.SetVictoryMsg()
+}
+
+func (g *Game) handleLoss(ir *InputRow) {
+	g.gameOver = true
+	ir.Blur()
+	g.infobox.SetLossMsg()
 }

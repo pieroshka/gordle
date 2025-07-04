@@ -2,11 +2,12 @@ package game
 
 import "strings"
 
-type errorbox struct{}
+type Errorbox struct{}
 
 type errorMetadata struct {
 	line           int
 	referencedLine int
+	info           string
 }
 type renderableError interface {
 	error
@@ -26,7 +27,7 @@ func (r renderableErrorImpl) GetMeta() errorMetadata {
 	return r.meta
 }
 
-func (f errorbox) RenderRaw(err renderableError) string {
+func (f Errorbox) RenderRaw(err renderableError) string {
 	if err == nil {
 		return ""
 	}
