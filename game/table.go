@@ -61,9 +61,9 @@ func (t Table) getLipglossTable(guesses []string, solution Solution, input strin
 
 			if row < len(guesses) {
 				if solutionLower[col] == keyLower[0] {
-					s = s.Background(tableCellGreen)
+					return s.Background(tableCellGreen)
 				} else if strings.Contains(solutionLower, keyLower) {
-					s = s.Background(tableCellYellow)
+					return s.Background(tableCellYellow)
 				}
 			}
 

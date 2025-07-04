@@ -67,7 +67,6 @@ func (g *Game) View() string {
 				Align(lipgloss.Center).
 				Height(6).
 				Width(40).
-				// Border(lipgloss.RoundedBorder()).
 				Render(g.infobox.Render()),
 			lipgloss.NewStyle().
 				Align(lipgloss.Center).
@@ -86,7 +85,7 @@ func (g *Game) View() string {
 func (g *Game) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
-		if (g.gameOver && msg.String() == "q") || msg.String() == "ctrl+c" {
+		if g.gameOver || msg.String() == "ctrl+c" {
 			g.quitting = true
 			return g, tea.Quit
 		}
@@ -181,5 +180,5 @@ func (g *Game) handleVictory(ir *InputRow) {
 func (g *Game) handleLoss(ir *InputRow) {
 	g.gameOver = true
 	ir.Blur()
-	g.infobox.SetLossMsg()
+	g.infobox.SetLossMsg(g.solution)
 }

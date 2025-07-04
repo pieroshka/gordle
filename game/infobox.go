@@ -15,15 +15,16 @@ func (i *Infobox) SetVictoryMsg() {
 	var sb strings.Builder
 	sb.WriteString(padMessage(figure.NewFigure("You win!", "rectangles", true).String()))
 	sb.WriteByte('\n')
-	sb.WriteString("press q to quit")
+	sb.WriteString("press any key to quit")
 	i.SetDisplayMsg(sb.String())
 }
 
-func (i *Infobox) SetLossMsg() {
+func (i *Infobox) SetLossMsg(solution Solution) {
 	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf("%q", string(solution)))
 	sb.WriteString(padMessage(figure.NewFigure("You lose", "rectangles", true).String()))
 	sb.WriteByte('\n')
-	sb.WriteString("press q to quit")
+	sb.WriteString("press any key to quit")
 	i.SetDisplayMsg(sb.String())
 }
 
